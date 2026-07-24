@@ -150,7 +150,7 @@ make
 ``` 
 TCPサーバーを起動し、クライアントからの接続を待ち受けます。
 受信したPacketはMessageTypeごとに解析し、
-接続中の他クライアントへブロードキャストします。
+送信元以外の接続中クライアントへ転送します。
 
 ### TCP Client 
 ```bash
@@ -181,13 +181,13 @@ hello
 入力
 
 ```text
-bin 01 02 03
+bin 01 02
 ```
 
 出力
 
 ```text
-[BINARY] 0x01 0x02 0x03
+[BINARY] 0x01 0x02
 ```
 ### UART
 
@@ -199,6 +199,8 @@ sudo apt install socat
 ``` 
 
 ##### 仮想UART作成:
+実行すると仮想シリアルポートが2つ生成されます。
+一方をUartTransport、もう一方をcat/xxdで監視します。
 ```bash
 socat -d -d \
 PTY,raw,echo=0 \
@@ -206,7 +208,7 @@ PTY,raw,echo=0
 ``` 
 ##### 出力例
 ```text
-PTY is /dev/pts/7
+PTY is /dev/pts/8
 PTY is /dev/pts/9
 ```
 
@@ -214,7 +216,7 @@ UartTransportで使用するデバイスを設定します。
 
 ```cpp
 UartTransport uart(
-    "/dev/pts/9",
+    "/dev/pts/8",
     115200
 );
 ```
@@ -267,4 +269,41 @@ socket-transport
 │
 └── uart
     └── main.cpp
+```
+
+### Screenshots
+
+#### TCP Communication
+
+![tcp](docs/images/tcp.png)
+
+```text
+            Client A
+                │
+                ▼
+           +-----------+
+           |  Server   |
+           +-----------+
+            ▲         ▲
+            │         │
+       Client B   Client C
+
+Serverは受信したPacketを
+送信元以外のクライアントへ転送
+```
+
+#### UART Communication
+
+![uart](docs/images/uart.png)
+
+```text
++-------------+     /dev/pts/8
+| uart_client |──────────────┐
++-------------+              │
+                             │
+                           socat
+                             │
++-------------+              │
+| cat / xxd   |──────────────┘
++-------------+     /dev/pts/9
 ```

@@ -4,7 +4,7 @@
 int main()
 {
     UartTransport uart(
-        "/dev/pts/7",
+        "/dev/pts/8",
         115200
     );
 
