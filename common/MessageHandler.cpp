@@ -66,7 +66,7 @@ void MessageHandler::handleBinary(
             << std::hex
             << std::setw(2)
             << std::setfill('0')
-            << (int)data
+            << static_cast<int>(data)
             << " ";
 
     }

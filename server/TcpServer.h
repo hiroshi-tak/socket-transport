@@ -10,7 +10,7 @@ class TcpServer
 {
     public:
 
-        TcpServer(
+        explicit TcpServer(
             int port
         );
 

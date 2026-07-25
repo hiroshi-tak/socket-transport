@@ -8,17 +8,17 @@ class MessageHandler
 
     public:
 
-        void handle(
+        static void handle(
             const Packet& packet
         );
 
     private:
 
-        void handleText(
+        static void handleText(
             const Packet& packet
         );
 
-        void handleBinary(
+        static void handleBinary(
             const Packet& packet
         );
 

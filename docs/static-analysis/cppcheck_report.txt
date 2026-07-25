@@ -1,0 +1,5 @@
+/home/h_takato/test/socket/common/Packet.cpp:15:13: style: Consider using std::accumulate algorithm instead of a raw loop. [useStlAlgorithm]
+        crc ^= b;
+            ^
+nofile:0:0: information: Active checkers: 172/592 (use --checkers-report=<filename> to see details) [checkersReport]
+

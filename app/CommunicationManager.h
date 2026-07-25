@@ -16,7 +16,7 @@ class CommunicationManager
 
 public:
 
-    CommunicationManager(
+    explicit CommunicationManager(
         ITransport* transport
     );
     

@@ -67,7 +67,7 @@ void TcpServer::start()
     // IPアドレス・ポートをソケットへ割り当て
     if(bind(
         serverSocket,
-        (sockaddr*)&serverAddr,
+        reinterpret_cast<sockaddr*>(&serverAddr),
         sizeof(serverAddr)
     ) < 0)
     {

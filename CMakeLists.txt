@@ -52,3 +52,12 @@ add_executable(uart_client
 target_link_libraries(server PRIVATE Threads::Threads)
 target_link_libraries(client PRIVATE Threads::Threads)
 target_link_libraries(uart_client PRIVATE Threads::Threads)
+
+#
+# Unit Test
+#
+enable_testing()
+
+find_package(GTest REQUIRED)
+
+add_subdirectory(tests)

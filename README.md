@@ -271,11 +271,9 @@ socket-transport
     └── main.cpp
 ```
 
-### Screenshots
+## Screenshots
 
-#### TCP Communication
-
-![tcp](docs/images/tcp.png)
+### TCP Communication
 
 ```text
             Client A
@@ -284,17 +282,17 @@ socket-transport
            +-----------+
            |  Server   |
            +-----------+
-            ▲         ▲
-            │         │
-       Client B   Client C
+                ▲         
+                │         
+            Client B
 
 Serverは受信したPacketを
 送信元以外のクライアントへ転送
 ```
 
-#### UART Communication
+![tcp](docs/images/tcp.png)
 
-![uart](docs/images/uart.png)
+### UART Communication
 
 ```text
 +-------------+     /dev/pts/8
@@ -307,3 +305,50 @@ Serverは受信したPacketを
 | cat / xxd   |──────────────┘
 +-------------+     /dev/pts/9
 ```
+
+![uart](docs/images/uart.png)
+
+
+## 静的解析
+
+- ツール：Cppcheck 2.13
+- 結果：docs/static-analysis/cppcheck_report.txt
+
+```text
+指摘件数：1件
+
+style: Consider using std::accumulate algorithm instead of a raw loop.
+```
+
+### 対応方針
+
+`calcCRC()` はCRC計算アルゴリズムを単純なXORループで実装しています。
+
+Cppcheckから `std::accumulate` の利用が提案されていますが、
+CRC計算ではループ処理の方がアルゴリズムの意図が分かりやすく、
+保守性・可読性を考慮して現状の実装を採用しています。
+
+## 単体テスト
+
+- GoogleTest
+
+### カバレッジ
+
+- Lines : 96.9% (95/98)
+- Functions : 100% (7/7)
+
+**レポート**
+
+`build/coverage/index.html`
+
+#### 未カバー行
+
+| ファイル | 行 | 理由 |
+|----------|---:|------|
+| `Packet.cpp` | 36 | `static_cast<uint8_t>(...)` は独立した実行命令が生成されないため |
+| `Packet.cpp` | 60 | 関数終端 (`}`) のため実行されない |
+| `PacketParser.cpp` | 12 | `buffer.end()` は `insert()` の引数評価の一部であり、独立した実行命令にならない |
+
+> **実行可能なコードの行カバレッジは 100% です。**
+>
+> LCOV は実行命令を生成しない行（`static_cast`、関数終端、`buffer.end()` など）も分母に含めるため、行カバレッジは 96.9% と表示されています。

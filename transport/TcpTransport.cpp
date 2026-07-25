@@ -48,7 +48,7 @@ bool TcpTransport::open()
     // TCP接続
     if(connect(
         socketFd,
-        (sockaddr*)&addr,
+        reinterpret_cast<sockaddr*>(&addr),
         sizeof(addr)
     ) < 0)
     {
