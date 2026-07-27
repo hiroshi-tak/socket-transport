@@ -265,21 +265,35 @@ void TcpServer::broadcast(
             continue;
         }
 
-        int ret =
-            send(
-                socket,
-                packet.data(),
-                packet.size(),
-                0
-            );
+        size_t totalSent = 0;
 
-        // 送信失敗
-        if(ret < 0)
+        while(totalSent < packet.size())
         {
-            std::cerr
-                << "broadcast send failed socket="
-                << socket
-                << std::endl;
+
+            ssize_t ret =
+                send(
+                    socket,
+                    packet.data() + totalSent,
+                    packet.size() - totalSent,
+                    MSG_NOSIGNAL
+                );
+
+            if(ret < 0)
+            {
+                std::cerr
+                    << "broadcast send failed socket="
+                    << socket
+                    << std::endl;
+
+                break;
+            }
+
+            if(ret == 0)
+            {
+                break;
+            }
+
+            totalSent += static_cast<size_t>(ret);
         }
     }
 }
